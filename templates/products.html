@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html" class="active">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header flex justify-between items-center">
+                <h1 class="card-title">Products Management</h1>
+                <button class="btn btn-primary" onclick="openAddModal()">+ Add Product</button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="form-group">
+                <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by product ID or name...">
+            </div>
+
+            <!-- Products Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Product</h2>
+                <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="editProductId">
+                
+                <div class="form-group">
+                    <label for="productId">Product ID *</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="productId" class="form-control" required style="flex: 1;">
+                        <button type="button" class="btn btn-secondary" onclick="generateProductId()" title="Generate random Product ID">
+                            🎲 Generate
+                        </button>
+                    </div>
+                    <small style="color: #6b7280;">Unique identifier for the product (e.g., PROD001, SKU123)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="productName">Product Name *</label>
+                    <input type="text" id="productName" class="form-control" required placeholder="e.g., Samsung Galaxy S24">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" class="form-control" required>
+                        <option value="">Loading categories...</option>
+                    </select>
+                    <small style="color: #6b7280;">
+                        No categories? <a href="/categories.html" style="color: var(--primary-color);">Add categories here</a>
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price (₹) *</label>
+                    <input type="number" id="price" class="form-control" step="0.01" min="0" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" class="form-control" min="0" required placeholder="0">
+                    <small style="color: #6b7280;">Initial stock quantity</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" class="form-control" rows="3" placeholder="Optional product description..."></textarea>
+                </div>
+
+                <div class="flex gap-10">
+                    <button type="submit" class="btn btn-success" id="saveBtn" style="flex: 1;">💾 Save Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/products.js"></script>
+</body>
+</html>

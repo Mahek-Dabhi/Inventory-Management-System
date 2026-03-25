@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html" class="active">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header flex justify-between items-center">
+                <h1 class="card-title">Suppliers Management</h1>
+                <button class="btn btn-primary" onclick="openAddModal()">+ Add Supplier</button>
+            </div>
+
+            <!-- Suppliers Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliersTable">
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Supplier Modal -->
+    <div id="supplierModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Supplier</h2>
+                <button class="modal-close" onclick="closeSupplierModal()">&times;</button>
+            </div>
+            <form id="supplierForm">
+                <div class="form-group">
+                    <label for="supplierName">Supplier Name *</label>
+                    <input type="text" id="supplierName" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Contact Number *</label>
+                    <input type="tel" id="contact" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="flex gap-10">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Supplier</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeSupplierModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        Session.checkAuth();
+
+        // Load all suppliers
+        async function loadSuppliers() {
+            try {
+                const result = await SuppliersAPI.getAll();
+                displaySuppliers(result.suppliers);
+            } catch (error) {
+                document.getElementById('suppliersTable').innerHTML = 
+                    '<tr><td colspan="5" class="text-center">Error loading suppliers</td></tr>';
+            }
+        }
+
+        // Display suppliers in table
+        function displaySuppliers(suppliers) {
+            const tbody = document.getElementById('suppliersTable');
+            
+            if (suppliers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No suppliers found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = suppliers.map(supplier => `
+                <tr>
+                    <td>${supplier.name}</td>
+                    <td>${supplier.contact}</td>
+                    <td>${supplier.email || '-'}</td>
+                    <td>${supplier.address || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSupplier('${supplier._id}', '${supplier.name}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Open add modal
+        function openAddModal() {
+            document.getElementById('supplierForm').reset();
+            document.getElementById('supplierModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeSupplierModal() {
+            document.getElementById('supplierModal').classList.remove('active');
+        }
+
+        // Delete supplier
+        async function deleteSupplier(supplierId, name) {
+            if (!confirm(`Are you sure you want to delete supplier "${name}"?`)) return;
+            
+            try {
+                await SuppliersAPI.delete(supplierId);
+                showNotification('Supplier deleted successfully', 'success');
+                loadSuppliers();
+            } catch (error) {
+                showNotification('Error deleting supplier', 'error');
+            }
+        }
+
+        // Supplier form submit
+        document.getElementById('supplierForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const supplierData = {
+                name: document.getElementById('supplierName').value,
+                contact: document.getElementById('contact').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value
+            };
+
+            try {
+                await SuppliersAPI.create(supplierData);
+                showNotification('Supplier added successfully', 'success');
+                closeSupplierModal();
+                loadSuppliers();
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('supplierModal').addEventListener('click', (e) => {
+            if (e.target.id === 'supplierModal') {
+                closeSupplierModal();
+            }
+        });
+
+        // Initialize
+        loadSuppliers();
+    </script>
+</body>
+</html>

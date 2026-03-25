@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html" class="active">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">💰 Record New Sale</h1>
+            </div>
+
+            <form id="salesForm">
+                <div class="form-group">
+                    <label for="productSelect">Select Product *</label>
+                    <select id="productSelect" class="form-control" required>
+                        <option value="">-- Select Product --</option>
+                    </select>
+                </div>
+
+                <div id="productInfo" class="hidden" style="padding: 15px; background: #f0f9ff; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>Available Stock:</strong> <span id="availableStock">0</span></p>
+                    <p><strong>Product Price:</strong> ₹<span id="productPrice">0</span></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" class="form-control" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="salePrice">Sale Price (₹ per unit) *</label>
+                    <input type="number" id="salePrice" class="form-control" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerName">Customer Name (Optional)</label>
+                    <input type="text" id="customerName" class="form-control">
+                </div>
+
+                <div id="totalAmount" class="hidden" style="padding: 15px; background: #f0fdf4; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="color: var(--success-color);">Total Amount: ₹<span id="totalValue">0</span></h3>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%;">Record Sale</button>
+            </form>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Sales</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Sale Price</th>
+                            <th>Total</th>
+                            <th>Customer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTable">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/sales.js"></script>
+</body>
+</html>

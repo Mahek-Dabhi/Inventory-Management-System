@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html" class="active">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">📊 Reports & Analytics</h1>
+            </div>
+        </div>
+
+        <!-- Profit Summary -->
+        <div class="card">
+            <div class="card-header flex justify-between items-center">
+                <h2 class="card-title">💰 Profit Summary</h2>
+                <button class="btn btn-success" onclick="exportData()">📥 Export All Data</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card" style="border-left-color: #10b981;">
+                    <div class="stat-label">Total Revenue (Sales)</div>
+                    <div class="stat-value" style="color: #10b981;" id="totalRevenue">₹0</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #f59e0b;">
+                    <div class="stat-label">Total Cost (Purchases)</div>
+                    <div class="stat-value" style="color: #f59e0b;" id="totalCost">₹0</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #8b5cf6;">
+                    <div class="stat-label">Net Profit</div>
+                    <div class="stat-value" style="color: #8b5cf6;" id="netProfit">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Report -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📈 Sales Report</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price/Unit</th>
+                            <th>Total Amount</th>
+                            <th>Customer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesReportTable">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="padding: 15px; background: var(--light); margin-top: 10px; border-radius: 5px;">
+                <strong>Total Sales Transactions:</strong> <span id="totalSalesCount">0</span> |
+                <strong>Total Sales Amount:</strong> <span id="totalSalesAmount">₹0</span>
+            </div>
+        </div>
+
+        <!-- Purchase Report -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🛒 Purchase Report</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Supplier</th>
+                            <th>Quantity</th>
+                            <th>Cost/Unit</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchaseReportTable">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="padding: 15px; background: var(--light); margin-top: 10px; border-radius: 5px;">
+                <strong>Total Purchase Transactions:</strong> <span id="totalPurchasesCount">0</span> |
+                <strong>Total Purchase Cost:</strong> <span id="totalPurchasesCost">₹0</span>
+            </div>
+        </div>
+
+        <!-- Product Inventory Report -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📦 Product Inventory Report</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryReportTable">
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="padding: 15px; background: var(--light); margin-top: 10px; border-radius: 5px;">
+                <strong>Total Products:</strong> <span id="totalProductsCount">0</span> |
+                <strong>Total Inventory Value:</strong> <span id="totalInventoryValue">₹0</span>
+            </div>
+        </div>
+
+        <!-- Low Stock Report -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⚠️ Low Stock Items</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Current Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockReportTable">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        Session.checkAuth();
+
+        // Load all reports
+        async function loadReports() {
+            try {
+                const [profit, sales, purchases, products, lowStock] = await Promise.all([
+                    ReportsAPI.profit(),
+                    ReportsAPI.sales(),
+                    ReportsAPI.purchases(),
+                    ReportsAPI.products(),
+                    ReportsAPI.lowStock()
+                ]);
+
+                // Update profit summary
+                document.getElementById('totalRevenue').textContent = '₹' + profit.total_revenue.toFixed(2);
+                document.getElementById('totalCost').textContent = '₹' + profit.total_cost.toFixed(2);
+                document.getElementById('netProfit').textContent = '₹' + profit.profit.toFixed(2);
+
+                // Load sales report
+                loadSalesReport(sales);
+
+                // Load purchase report
+                loadPurchaseReport(purchases);
+
+                // Load inventory report
+                loadInventoryReport(products);
+
+                // Load low stock report
+                loadLowStockReport(lowStock);
+
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                showNotification('Error loading reports', 'error');
+            }
+        }
+
+        // Load Sales Report
+        function loadSalesReport(salesData) {
+            const tbody = document.getElementById('salesReportTable');
+            
+            if (salesData.sales.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No sales data</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = salesData.sales.map(sale => `
+                <tr>
+                    <td>${new Date(sale.timestamp).toLocaleDateString()}</td>
+                    <td>${sale.product_name}</td>
+                    <td>${sale.quantity}</td>
+                    <td>₹${sale.sale_price.toFixed(2)}</td>
+                    <td><strong>₹${sale.total_amount.toFixed(2)}</strong></td>
+                    <td>${sale.customer_name || '-'}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('totalSalesCount').textContent = salesData.total_sales;
+            document.getElementById('totalSalesAmount').textContent = '₹' + salesData.total_revenue.toFixed(2);
+        }
+
+        // Load Purchase Report
+        function loadPurchaseReport(purchaseData) {
+            const tbody = document.getElementById('purchaseReportTable');
+            
+            if (purchaseData.purchases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No purchase data</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = purchaseData.purchases.map(purchase => `
+                <tr>
+                    <td>${new Date(purchase.timestamp).toLocaleDateString()}</td>
+                    <td>${purchase.product_name}</td>
+                    <td>${purchase.supplier_id}</td>
+                    <td>${purchase.quantity}</td>
+                    <td>₹${purchase.cost_per_unit.toFixed(2)}</td>
+                    <td><strong>₹${purchase.total_cost.toFixed(2)}</strong></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('totalPurchasesCount').textContent = purchaseData.total_purchases;
+            document.getElementById('totalPurchasesCost').textContent = '₹' + purchaseData.total_cost.toFixed(2);
+        }
+
+        // Load Inventory Report
+        function loadInventoryReport(productData) {
+            const tbody = document.getElementById('inventoryReportTable');
+            
+            if (productData.products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No products</td></tr>';
+                return;
+            }
+
+            let totalValue = 0;
+            tbody.innerHTML = productData.products.map(product => {
+                const value = product.price * product.quantity;
+                totalValue += value;
+                
+                return `
+                    <tr>
+                        <td>${product.product_id}</td>
+                        <td>${product.name}</td>
+                        <td>${product.category}</td>
+                        <td>₹${product.price.toFixed(2)}</td>
+                        <td>${product.quantity}</td>
+                        <td>₹${value.toFixed(2)}</td>
+                        <td>
+                            ${product.low_stock ? 
+                                '<span class="badge badge-danger">Low Stock</span>' : 
+                                '<span class="badge badge-success">In Stock</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('totalProductsCount').textContent = productData.total_products;
+            document.getElementById('totalInventoryValue').textContent = '₹' + totalValue.toFixed(2);
+        }
+
+        // Load Low Stock Report
+        function loadLowStockReport(lowStockData) {
+            const tbody = document.getElementById('lowStockReportTable');
+            
+            if (lowStockData.low_stock_products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color: var(--success-color);">✓ No low stock items - All products well stocked!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = lowStockData.low_stock_products.map(product => `
+                <tr>
+                    <td>${product.product_id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>₹${product.price.toFixed(2)}</td>
+                    <td><span class="badge badge-danger">${product.quantity}</span></td>
+                    <td>
+                        <a href="/purchase.html?product=${product.product_id}" class="btn btn-sm btn-primary">Restock</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Export all data
+        async function exportData() {
+            try {
+                const data = await BackupAPI.export();
+                
+                // Create downloadable JSON file
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `inventory_backup_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                
+                showNotification('Data exported successfully!', 'success');
+            } catch (error) {
+                showNotification('Error exporting data', 'error');
+            }
+        }
+
+        // Initialize
+        loadReports();
+    </script>
+</body>
+</html>

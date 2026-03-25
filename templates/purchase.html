@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchases - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html" class="active">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">🛒 Record New Purchase</h1>
+            </div>
+
+            <form id="purchaseForm">
+                <div class="form-group">
+                    <label for="productSelect">Select Product *</label>
+                    <select id="productSelect" class="form-control" required>
+                        <option value="">-- Select Product --</option>
+                    </select>
+                </div>
+
+                <div id="productInfo" class="hidden" style="padding: 15px; background: #fef3c7; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>Current Stock:</strong> <span id="currentStock">0</span></p>
+                    <p><strong>Product Price:</strong> ₹<span id="productPrice">0</span></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="supplierSelect">Select Supplier *</label>
+                    <select id="supplierSelect" class="form-control" required>
+                        <option value="">-- Select Supplier --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" class="form-control" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="costPerUnit">Cost Per Unit (₹) *</label>
+                    <input type="number" id="costPerUnit" class="form-control" step="0.01" required>
+                </div>
+
+                <div id="totalCost" class="hidden" style="padding: 15px; background: #f0fdf4; border-radius: 5px; margin-bottom: 20px;">
+                    <h3 style="color: var(--warning-color);">Total Cost: ₹<span id="totalValue">0</span></h3>
+                    <p id="newStock" style="margin-top: 10px; color: var(--success-color);"></p>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Record Purchase</button>
+            </form>
+        </div>
+
+        <!-- Recent Purchases -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Purchases</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Supplier</th>
+                            <th>Quantity</th>
+                            <th>Cost/Unit</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchaseTable">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/purchase.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html" class="active">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="logout()" style="color: #ef4444;">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Welcome Card -->
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">📊 Dashboard</h1>
+                <p style="color: #6b7280; margin-top: 5px;">
+                    Welcome back, <strong id="currentUser" style="color: var(--primary-color);">Loading...</strong>! 
+                    <span style="margin-left: 15px;">📅 <span id="currentDate"></span></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-value" id="totalProducts">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 40px;">📦</div>
+                </div>
+                <a href="/products.html" style="color: var(--primary-color); font-size: 14px; margin-top: 10px; display: inline-block;">View All →</a>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--success-color);">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <div class="stat-label">Total Sales</div>
+                        <div class="stat-value" style="color: var(--success-color);" id="totalSales">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 40px;">💰</div>
+                </div>
+                <a href="/sales.html" style="color: var(--success-color); font-size: 14px; margin-top: 10px; display: inline-block;">Record Sale →</a>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--warning-color);">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <div class="stat-label">Total Purchases</div>
+                        <div class="stat-value" style="color: var(--warning-color);" id="totalPurchases">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 40px;">🛒</div>
+                </div>
+                <a href="/purchase.html" style="color: var(--warning-color); font-size: 14px; margin-top: 10px; display: inline-block;">Record Purchase →</a>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--danger-color);">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <div class="stat-label">Low Stock Items</div>
+                        <div class="stat-value" style="color: var(--danger-color);" id="lowStockCount">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 40px;">⚠️</div>
+                </div>
+                <a href="#lowStockSection" style="color: var(--danger-color); font-size: 14px; margin-top: 10px; display: inline-block;">View Items →</a>
+            </div>
+        </div>
+
+        <!-- Revenue & Profit Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="stat-card" style="border-left-color: #10b981;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex: 1;">
+                        <div class="stat-label">Total Revenue (Sales)</div>
+                        <div class="stat-value" style="color: #10b981;" id="totalRevenue">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                        <p style="font-size: 14px; color: #6b7280; margin-top: 5px;">From <span id="totalSalesTransactions">0</span> transactions</p>
+                    </div>
+                    <div style="font-size: 40px;">💵</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-left-color: #f59e0b;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex: 1;">
+                        <div class="stat-label">Total Cost (Purchases)</div>
+                        <div class="stat-value" style="color: #f59e0b;" id="totalCost">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                        <p style="font-size: 14px; color: #6b7280; margin-top: 5px;">From <span id="totalPurchaseTransactions">0</span> transactions</p>
+                    </div>
+                    <div style="font-size: 40px;">💸</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-left-color: #8b5cf6;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex: 1;">
+                        <div class="stat-label">Net Profit</div>
+                        <div class="stat-value" style="color: #8b5cf6;" id="netProfit">
+                            <div class="spinner" style="width: 30px; height: 30px; border-width: 3px;"></div>
+                        </div>
+                        <p style="font-size: 14px; color: #6b7280; margin-top: 5px;" id="profitMargin">Margin: 0%</p>
+                    </div>
+                    <div style="font-size: 40px;">📈</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⚡ Quick Actions</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <a href="/products.html" class="btn btn-primary" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📦</div>
+                    <div>Manage Products</div>
+                </a>
+                <a href="/sales.html" class="btn btn-success" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">💰</div>
+                    <div>Record Sale</div>
+                </a>
+                <a href="/purchase.html" class="btn" style="background: var(--warning-color); color: white; text-align: center; padding: 20px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">🛒</div>
+                    <div>Record Purchase</div>
+                </a>
+                <a href="/reports.html" class="btn" style="background: #8b5cf6; color: white; text-align: center; padding: 20px;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📊</div>
+                    <div>View Reports</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Low Stock Products -->
+        <div class="card" id="lowStockSection">
+            <div class="card-header flex justify-between items-center">
+                <h2 class="card-title">⚠️ Low Stock Alert</h2>
+                <span class="badge badge-danger" id="lowStockBadge">Loading...</span>
+            </div>
+            <div class="table-container">
+                <table id="lowStockTable">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockBody">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 Recent Activity</h2>
+            </div>
+            <div id="auditLogs">
+                <div class="text-center">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        // Check authentication
+        Session.checkAuth();
+        
+        // Display current user
+        const currentUser = Session.getUser();
+        document.getElementById('currentUser').textContent = currentUser;
+
+        // Display current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', options);
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                Session.logout();
+            }
+        }
+
+        // Load Dashboard Data
+        async function loadDashboard() {
+            try {
+                // Load all data in parallel
+                const [products, sales, purchases, profit, lowStock, audit] = await Promise.all([
+                    ReportsAPI.products(),
+                    ReportsAPI.sales(),
+                    ReportsAPI.purchases(),
+                    ReportsAPI.profit(),
+                    ReportsAPI.lowStock(),
+                    AuditAPI.getRecent(10)
+                ]);
+
+                // Update basic stats
+                document.getElementById('totalProducts').textContent = products.total_products;
+                document.getElementById('totalSales').textContent = sales.total_sales;
+                document.getElementById('totalPurchases').textContent = purchases.total_purchases;
+                document.getElementById('lowStockCount').textContent = lowStock.count;
+                
+                // Update revenue and profit
+                document.getElementById('totalRevenue').textContent = '₹' + profit.total_revenue.toFixed(2);
+                document.getElementById('totalCost').textContent = '₹' + profit.total_cost.toFixed(2);
+                document.getElementById('netProfit').textContent = '₹' + profit.profit.toFixed(2);
+                
+                // Update transaction counts
+                document.getElementById('totalSalesTransactions').textContent = sales.total_sales;
+                document.getElementById('totalPurchaseTransactions').textContent = purchases.total_purchases;
+                
+                // Calculate and display profit margin
+                const profitMargin = profit.total_revenue > 0 
+                    ? ((profit.profit / profit.total_revenue) * 100).toFixed(2) 
+                    : 0;
+                document.getElementById('profitMargin').textContent = `Margin: ${profitMargin}%`;
+
+                // Load low stock table
+                loadLowStockTable(lowStock);
+
+                // Load recent audit logs
+                loadAuditLogs(audit);
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showNotification('Error loading dashboard data', 'error');
+            }
+        }
+
+        // Load Low Stock Table
+        function loadLowStockTable(lowStockData) {
+            const lowStockBody = document.getElementById('lowStockBody');
+            const lowStockBadge = document.getElementById('lowStockBadge');
+            
+            lowStockBadge.textContent = `${lowStockData.count} items`;
+            
+            if (lowStockData.low_stock_products.length === 0) {
+                lowStockBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 40px; color: var(--success-color);">
+                            <div style="font-size: 48px; margin-bottom: 15px;">✅</div>
+                            <strong>All products are well stocked!</strong>
+                        </td>
+                    </tr>
+                `;
+                lowStockBadge.className = 'badge badge-success';
+            } else {
+                lowStockBody.innerHTML = lowStockData.low_stock_products.map(product => `
+                    <tr>
+                        <td><strong>${product.product_id}</strong></td>
+                        <td>${product.name}</td>
+                        <td><span class="badge" style="background: #e0e7ff; color: #3730a3;">${product.category}</span></td>
+                        <td><span class="badge badge-danger" style="font-size: 16px; padding: 6px 12px;">${product.quantity}</span></td>
+                        <td><strong>₹${product.price.toFixed(2)}</strong></td>
+                        <td>
+                            <a href="/purchase.html?product=${product.product_id}" class="btn btn-sm btn-primary">
+                                🛒 Restock Now
+                            </a>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Load Audit Logs
+        function loadAuditLogs(auditData) {
+            const auditContainer = document.getElementById('auditLogs');
+            
+            if (auditData.audit_logs.length === 0) {
+                auditContainer.innerHTML = '<p class="text-center" style="padding: 20px; color: #6b7280;">No recent activity</p>';
+                return;
+            }
+
+            auditContainer.innerHTML = auditData.audit_logs.map(log => {
+                const date = new Date(log.timestamp);
+                const timeAgo = getTimeAgo(date);
+                
+                // Determine icon and color based on action
+                let icon = '📝';
+                let color = '#6b7280';
+                
+                if (log.action.includes('SALE')) {
+                    icon = '💰';
+                    color = 'var(--success-color)';
+                } else if (log.action.includes('PURCHASE')) {
+                    icon = '🛒';
+                    color = 'var(--warning-color)';
+                } else if (log.action.includes('CREATE')) {
+                    icon = '➕';
+                    color = 'var(--primary-color)';
+                } else if (log.action.includes('DELETE')) {
+                    icon = '🗑️';
+                    color = 'var(--danger-color)';
+                } else if (log.action.includes('LOGIN')) {
+                    icon = '🔐';
+                    color = '#8b5cf6';
+                }
+                
+                return `
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border); display: flex; gap: 15px; align-items: start;">
+                        <div style="font-size: 24px;">${icon}</div>
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <strong style="color: ${color};">${log.action.replace(/_/g, ' ')}</strong>
+                                <small style="color: #6b7280;">${timeAgo}</small>
+                            </div>
+                            <p style="color: #4b5563; margin: 0;">${log.details}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Calculate time ago
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours ago";
+            
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes ago";
+            
+            return "Just now";
+        }
+
+        // Initialize dashboard
+        loadDashboard();
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadDashboard();
+        }, 30000);
+    </script>
+</body>
+</html>

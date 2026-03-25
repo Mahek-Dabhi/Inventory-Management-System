@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Inventory System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">📦 Inventory System</a>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/products.html">Products</a>
+                <a href="/sales.html">Sales</a>
+                <a href="/purchase.html">Purchases</a>
+                <a href="/suppliers.html">Suppliers</a>
+                <a href="/categories.html" class="active">Categories</a>
+                <a href="/reports.html">Reports</a>
+                <a href="#" onclick="Session.logout()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header flex justify-between items-center">
+                <div>
+                    <h1 class="card-title">🏷️ Categories Management</h1>
+                    <p style="color: #6b7280; margin-top: 5px;">Manage product categories for your inventory</p>
+                </div>
+                <button class="btn btn-primary" onclick="resetToDefaults()">🔄 Reset to Defaults</button>
+            </div>
+
+            <!-- Add Category Form -->
+            <form id="categoryForm" style="margin-bottom: 30px; padding: 20px; background: var(--light); border-radius: 5px;">
+                <h3 style="margin-bottom: 15px;">➕ Add New Category</h3>
+                <div class="flex gap-10" style="align-items: flex-end;">
+                    <div class="form-group" style="flex: 2; margin-bottom: 0;">
+                        <label for="categoryName">Category Name *</label>
+                        <input type="text" id="categoryName" class="form-control" required placeholder="e.g., Electronics">
+                    </div>
+                    <div class="form-group" style="flex: 3; margin-bottom: 0;">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" class="form-control" placeholder="Brief description of the category">
+                    </div>
+                    <button type="submit" class="btn btn-success" style="height: 46px;">Add Category</button>
+                </div>
+            </form>
+
+            <!-- Category Count -->
+            <div style="margin-bottom: 20px; padding: 15px; background: #f0f9ff; border-left: 4px solid var(--primary-color); border-radius: 5px;">
+                <strong>Total Categories:</strong> <span id="categoryCount">Loading...</span>
+            </div>
+
+            <!-- Categories Grid -->
+            <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                <div class="text-center" style="grid-column: 1/-1;">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        Session.checkAuth();
+
+        // Load all categories
+        async function loadCategories() {
+            try {
+                const result = await CategoriesAPI.getAll();
+                displayCategories(result.categories);
+            } catch (error) {
+                document.getElementById('categoriesGrid').innerHTML = 
+                    '<div style="grid-column: 1/-1; text-align: center; color: var(--danger-color);">Error loading categories</div>';
+            }
+        }
+
+        // Display categories as cards
+        function displayCategories(categories) {
+            const grid = document.getElementById('categoriesGrid');
+            document.getElementById('categoryCount').textContent = categories.length;
+            
+            if (categories.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">📭</div>
+                        <p style="color: #6b7280; margin-bottom: 20px;">No categories found.</p>
+                        <button class="btn btn-primary" onclick="resetToDefaults()">Add Default Categories</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort categories alphabetically
+            const sortedCategories = categories.sort((a, b) => a.name.localeCompare(b.name));
+
+            // Icon mapping for categories
+            const categoryIcons = {
+                'Electronics': '⚡',
+                'Accessories': '🎧',
+                'Mobile Phones': '📱',
+                'Laptops & Computers': '💻',
+                'Audio': '🔊',
+                'Cameras': '📷',
+                'Gaming': '🎮',
+                'Wearables': '⌚',
+                'Home Appliances': '🏠',
+                'TV & Entertainment': '📺',
+                'Networking': '🌐',
+                'Storage': '💾',
+                'Office Supplies': '🖨️',
+                'Smart Home': '🏡',
+                'Power & Cables': '🔌',
+                'Fashion': '👔',
+                'Beauty & Health': '💄',
+                'Sports & Fitness': '⚽',
+                'Books & Stationery': '📚',
+                'Toys & Games': '🧸',
+                'Groceries': '🛒',
+                'Home & Kitchen': '🍳',
+                'Baby Products': '👶',
+                'Pet Supplies': '🐾',
+                'Others': '📦'
+            };
+
+            grid.innerHTML = sortedCategories.map(category => {
+                const icon = categoryIcons[category.name] || '🏷️';
+                return `
+                    <div class="card" style="margin-bottom: 0; transition: transform 0.2s; cursor: pointer;" 
+                         onmouseover="this.style.transform='translateY(-5px)'" 
+                         onmouseout="this.style.transform='translateY(0)'">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div style="display: flex; gap: 10px; align-items: center; flex: 1;">
+                                <span style="font-size: 32px;">${icon}</span>
+                                <h3 style="color: var(--primary-color); margin: 0;">${category.name}</h3>
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCategory('${category.name}', event)" title="Delete category">
+                                🗑️
+                            </button>
+                        </div>
+                        <p style="color: #6b7280; margin: 0; font-size: 14px;">${category.description || 'No description'}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Delete category
+        async function deleteCategory(name, event) {
+            event.stopPropagation();
+            
+            if (!confirm(`Are you sure you want to delete category "${name}"?\n\nNote: Products in this category will need to be reassigned.`)) return;
+            
+            try {
+                await CategoriesAPI.delete(name);
+                showNotification('Category deleted successfully', 'success');
+                loadCategories();
+            } catch (error) {
+                showNotification('Error deleting category. It may be in use by products.', 'error');
+            }
+        }
+
+        // Category form submit
+        document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const categoryData = {
+                name: document.getElementById('categoryName').value.trim(),
+                description: document.getElementById('description').value.trim()
+            };
+
+            if (!categoryData.name) {
+                showNotification('Category name is required', 'error');
+                return;
+            }
+
+            try {
+                await CategoriesAPI.create(categoryData);
+                showNotification('Category added successfully', 'success');
+                document.getElementById('categoryForm').reset();
+                loadCategories();
+            } catch (error) {
+                showNotification(error.message || 'Error adding category. It may already exist.', 'error');
+            }
+        });
+
+        // Reset to default categories
+        async function resetToDefaults() {
+            if (!confirm('This will add all default categories. Continue?')) return;
+
+            const defaultCategories = [
+                {"name": "Electronics", "description": "Electronic devices and gadgets"},
+                {"name": "Accessories", "description": "Phone cases, chargers, cables, etc."},
+                {"name": "Mobile Phones", "description": "Smartphones and feature phones"},
+                {"name": "Laptops & Computers", "description": "Laptops, desktops, and computer parts"},
+                {"name": "Audio", "description": "Headphones, speakers, earbuds"},
+                {"name": "Cameras", "description": "Digital cameras and accessories"},
+                {"name": "Gaming", "description": "Gaming consoles and accessories"},
+                {"name": "Wearables", "description": "Smartwatches and fitness trackers"},
+                {"name": "Home Appliances", "description": "Kitchen and home appliances"},
+                {"name": "TV & Entertainment", "description": "Televisions and entertainment systems"},
+                {"name": "Networking", "description": "Routers, modems, network devices"},
+                {"name": "Storage", "description": "Hard drives, SSDs, memory cards"},
+                {"name": "Office Supplies", "description": "Printers, scanners, office equipment"},
+                {"name": "Smart Home", "description": "Smart lights, security cameras, IoT devices"},
+                {"name": "Power & Cables", "description": "Power banks, adapters, cables"},
+                {"name": "Fashion", "description": "Clothing and fashion accessories"},
+                {"name": "Beauty & Health", "description": "Beauty products and health items"},
+                {"name": "Sports & Fitness", "description": "Sports equipment and fitness gear"},
+                {"name": "Books & Stationery", "description": "Books, notebooks, pens"},
+                {"name": "Toys & Games", "description": "Toys, board games, puzzles"},
+                {"name": "Groceries", "description": "Food and grocery items"},
+                {"name": "Home & Kitchen", "description": "Home decor and kitchen items"},
+                {"name": "Baby Products", "description": "Baby care and products"},
+                {"name": "Pet Supplies", "description": "Pet food and accessories"},
+                {"name": "Others", "description": "Miscellaneous items"}
+            ];
+
+            let added = 0;
+            let skipped = 0;
+
+            for (const category of defaultCategories) {
+                try {
+                    await CategoriesAPI.create(category);
+                    added++;
+                } catch (error) {
+                    skipped++;
+                }
+            }
+
+            showNotification(`Added ${added} categories, skipped ${skipped} (already exist)`, 'success');
+            loadCategories();
+        }
+
+        // Initialize
+        loadCategories();
+    </script>
+</body>
+</html>
